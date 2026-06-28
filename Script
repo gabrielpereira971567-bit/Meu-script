@@ -1,0 +1,319 @@
+--[[
+    RayFields Universal - Delta Mobile
+    Version: 3.0
+]]
+
+local RayFields = {
+    Players = game:GetService("Players"),
+    Workspace = game:GetService("Workspace"),
+    RunService = game:GetService("RunService"),
+    UserInputService = game:GetService("UserInputService"),
+    TweenService = game:GetService("TweenService"),
+    Camera = workspace.CurrentCamera,
+    LocalPlayer = game:GetService("Players").LocalPlayer,
+    CoreGui = game:GetService("CoreGui")
+}
+
+local Settings = {
+    Speed = 50,
+    JumpPower = 50,
+    ESP = true,
+    MenuVisible = true
+}
+
+local ESPObjects = {}
+
+-- Criar Menu
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "RayFieldsMenu"
+ScreenGui.Parent = RayFields.CoreGui
+ScreenGui.ResetOnSpawn = false
+
+local ToggleButton = Instance.new("ImageButton")
+ToggleButton.Size = UDim2.new(0, 60, 0, 60)
+ToggleButton.Position = UDim2.new(0.9, -70, 0.1, 10)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+ToggleButton.BackgroundTransparency = 0.2
+ToggleButton.BorderSizePixel = 0
+ToggleButton.Parent = ScreenGui
+
+local ToggleCorner = Instance.new("UICorner")
+ToggleCorner.CornerRadius = UDim.new(0, 30)
+ToggleCorner.Parent = ToggleButton
+
+local ToggleIcon = Instance.new("TextLabel")
+ToggleIcon.Size = UDim2.new(1, 0, 1, 0)
+ToggleIcon.BackgroundTransparency = 1
+ToggleIcon.Text = "⚡"
+ToggleIcon.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleIcon.TextScaled = true
+ToggleIcon.Font = Enum.Font.GothamBold
+ToggleIcon.Parent = ToggleButton
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0.9, 0, 0, 450)
+MainFrame.Position = UDim2.new(0.05, 0, 0.5, -225)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 40)
+MainFrame.BackgroundTransparency = 0.1
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Visible = true
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 16)
+MainCorner.Parent = MainFrame
+
+-- Título
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.Position = UDim2.new(0, 0, 0, 0)
+Title.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+Title.BackgroundTransparency = 0.3
+Title.Text = "⚡ RAYFIELDS ⚡"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextScaled = true
+Title.Font = Enum.Font.GothamBold
+Title.Parent = MainFrame
+
+local SpeedLabel = Instance.new("TextLabel")
+SpeedLabel.Size = UDim2.new(0.9, 0, 0, 30)
+SpeedLabel.Position = UDim2.new(0.05, 0, 0.13, 0)
+SpeedLabel.BackgroundTransparency = 1
+SpeedLabel.Text = "🏃 Velocidade: " .. Settings.Speed
+SpeedLabel.TextColor3 = Color3.fromRGB(150, 200, 255)
+SpeedLabel.TextScaled = true
+SpeedLabel.Font = Enum.Font.GothamMedium
+SpeedLabel.TextXAlignment = Enum.TextXAlignment.Left
+SpeedLabel.Parent = MainFrame
+
+local SpeedSlider = Instance.new("Frame")
+SpeedSlider.Size = UDim2.new(0.9, 0, 0, 10)
+SpeedSlider.Position = UDim2.new(0.05, 0, 0.2, 0)
+SpeedSlider.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
+SpeedSlider.BorderSizePixel = 0
+SpeedSlider.Parent = MainFrame
+
+local SpeedFill = Instance.new("Frame")
+SpeedFill.Size = UDim2.new(Settings.Speed / 300, 0, 1, 0)
+SpeedFill.BackgroundColor3 = Color3.fromRGB(100, 200, 255)
+SpeedFill.BorderSizePixel = 0
+SpeedFill.Parent = SpeedSlider
+
+local JumpLabel = Instance.new("TextLabel")
+JumpLabel.Size = UDim2.new(0.9, 0, 0, 30)
+JumpLabel.Position = UDim2.new(0.05, 0, 0.28, 0)
+JumpLabel.BackgroundTransparency = 1
+JumpLabel.Text = "🦘 Pulo: " .. Settings.JumpPower
+JumpLabel.TextColor3 = Color3.fromRGB(255, 200, 100)
+JumpLabel.TextScaled = true
+JumpLabel.Font = Enum.Font.GothamMedium
+JumpLabel.TextXAlignment = Enum.TextXAlignment.Left
+JumpLabel.Parent = MainFrame
+
+local JumpSlider = Instance.new("Frame")
+JumpSlider.Size = UDim2.new(0.9, 0, 0, 10)
+JumpSlider.Position = UDim2.new(0.05, 0, 0.35, 0)
+JumpSlider.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
+JumpSlider.BorderSizePixel = 0
+JumpSlider.Parent = MainFrame
+
+local JumpFill = Instance.new("Frame")
+JumpFill.Size = UDim2.new(Settings.JumpPower / 150, 0, 1, 0)
+JumpFill.BackgroundColor3 = Color3.fromRGB(255, 180, 50)
+JumpFill.BorderSizePixel = 0
+JumpFill.Parent = JumpSlider
+
+local ESPButton = Instance.new("TextButton")
+ESPButton.Size = UDim2.new(0.43, 0, 0, 45)
+ESPButton.Position = UDim2.new(0.05, 0, 0.44, 0)
+ESPButton.BackgroundColor3 = Color3.fromRGB(60, 200, 100)
+ESPButton.Text = "👁️ ESP: ON"
+ESPButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ESPButton.TextScaled = true
+ESPButton.Font = Enum.Font.GothamBold
+ESPButton.BorderSizePixel = 0
+ESPButton.Parent = MainFrame
+
+local ResetButton = Instance.new("TextButton")
+ResetButton.Size = UDim2.new(0.43, 0, 0, 45)
+ResetButton.Position = UDim2.new(0.52, 0, 0.44, 0)
+ResetButton.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+ResetButton.Text = "🔄 Reset"
+ResetButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ResetButton.TextScaled = true
+ResetButton.Font = Enum.Font.GothamBold
+ResetButton.BorderSizePixel = 0
+ResetButton.Parent = MainFrame
+
+local SpeedValue = Instance.new("TextLabel")
+SpeedValue.Size = UDim2.new(0.1, 0, 0, 20)
+SpeedValue.Position = UDim2.new(0.85, 0, 0.13, 0)
+SpeedValue.BackgroundTransparency = 1
+SpeedValue.Text = Settings.Speed
+SpeedValue.TextColor3 = Color3.fromRGB(150, 200, 255)
+SpeedValue.TextScaled = true
+SpeedValue.Font = Enum.Font.GothamBold
+SpeedValue.Parent = MainFrame
+
+local JumpValue = Instance.new("TextLabel")
+JumpValue.Size = UDim2.new(0.1, 0, 0, 20)
+JumpValue.Position = UDim2.new(0.85, 0, 0.28, 0)
+JumpValue.BackgroundTransparency = 1
+JumpValue.Text = Settings.JumpPower
+JumpValue.TextColor3 = Color3.fromRGB(255, 200, 100)
+JumpValue.TextScaled = true
+JumpValue.Font = Enum.Font.GothamBold
+JumpValue.Parent = MainFrame
+
+-- Funções
+local function UpdateESP()
+    for _, esp in pairs(ESPObjects) do
+        pcall(function() esp:Destroy() end)
+    end
+    ESPObjects = {}
+    
+    if Settings.ESP then
+        for _, player in pairs(RayFields.Players:GetPlayers()) do
+            if player ~= RayFields.LocalPlayer and player.Character and player.Character:FindFirstChild("Humanoid") then
+                pcall(function()
+                    local esp = Instance.new("BillboardGui")
+                    esp.Name = "RayFieldsESP"
+                    esp.Size = UDim2.new(0, 250, 0, 80)
+                    esp.Adornee = player.Character:FindFirstChild("Head")
+                    esp.AlwaysOnTop = true
+                    esp.StudsOffset = Vector3.new(0, 2, 0)
+                    esp.Parent = player.Character
+                    table.insert(ESPObjects, esp)
+                    
+                    local mainFrame = Instance.new("Frame")
+                    mainFrame.Size = UDim2.new(1, 0, 1, 0)
+                    mainFrame.BackgroundTransparency = 0.5
+                    mainFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+                    mainFrame.Parent = esp
+                    
+                    local nameLabel = Instance.new("TextLabel")
+                    nameLabel.Size = UDim2.new(1, 0, 0.5, 0)
+                    nameLabel.BackgroundTransparency = 1
+                    nameLabel.Text = player.Name
+                    nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+                    nameLabel.TextScaled = true
+                    nameLabel.Font = Enum.Font.GothamBold
+                    nameLabel.Parent = mainFrame
+                    
+                    local healthBar = Instance.new("Frame")
+                    healthBar.Size = UDim2.new(1, -20, 0.3, 0)
+                    healthBar.Position = UDim2.new(0, 10, 0.6, 0)
+                    healthBar.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+                    healthBar.BorderSizePixel = 1
+                    healthBar.BorderColor3 = Color3.fromRGB(255, 255, 255)
+                    healthBar.Parent = mainFrame
+                    
+                    local healthFill = Instance.new("Frame")
+                    healthFill.Size = UDim2.new(1, 0, 1, 0)
+                    healthFill.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+                    healthFill.BorderSizePixel = 0
+                    healthFill.Parent = healthBar
+                    
+                    game:GetService("RunService").Heartbeat:Connect(function()
+                        pcall(function()
+                            if player.Character and player.Character:FindFirstChild("Humanoid") then
+                                local health = player.Character.Humanoid.Health
+                                local maxHealth = player.Character.Humanoid.MaxHealth
+                                healthFill.Size = UDim2.new(math.clamp(health / maxHealth, 0, 1), 0, 1, 0)
+                            end
+                        end)
+                    end)
+                end)
+            end
+        end
+    end
+end
+
+local function ApplySettings()
+    pcall(function()
+        local character = RayFields.LocalPlayer.Character
+        if character and character:FindFirstChild("Humanoid") then
+            local humanoid = character.Humanoid
+            humanoid.WalkSpeed = Settings.Speed
+            humanoid.JumpPower = Settings.JumpPower
+        end
+    end)
+end
+
+-- Setup Sliders
+local function SetupSlider(slider, fill, label, valueLabel, minVal, maxVal, callback)
+    local dragging = false
+    
+    slider.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            local pos = input.Position.X
+            local sliderPos = slider.AbsolutePosition.X
+            local sliderWidth = slider.AbsoluteSize.X
+            local percent = math.clamp((pos - sliderPos) / sliderWidth, 0, 1)
+            local value = math.floor(minVal + (maxVal - minVal) * percent)
+            callback(value)
+            fill.Size = UDim2.new(percent, 0, 1, 0)
+            valueLabel.Text = value
+        end
+    end)
+    
+    slider.InputEnded:Connect(function()
+        dragging = false
+    end)
+    
+    RayFields.UserInputService.InputChanged:Connect(function(input)
+        if dragging and input.UserInputType == Enum.UserInputType.Touch then
+            local pos = input.Position.X
+            local sliderPos = slider.AbsolutePosition.X
+            local sliderWidth = slider.AbsoluteSize.X
+            local percent = math.clamp((pos - sliderPos) / sliderWidth, 0, 1)
+            local value = math.floor(minVal + (maxVal - minVal) * percent)
+            callback(value)
+            fill.Size = UDim2.new(percent, 0, 1, 0)
+            valueLabel.Text = value
+        end
+    end)
+end
+
+SetupSlider(SpeedSlider, SpeedFill, SpeedLabel, SpeedValue, 0, 300, function(value)
+    Settings.Speed = value
+    SpeedLabel.Text = "🏃 Velocidade: " .. value
+    ApplySettings()
+end)
+
+SetupSlider(JumpSlider, JumpFill, JumpLabel, JumpValue, 0, 150, function(value)
+    Settings.JumpPower = value
+    JumpLabel.Text = "🦘 Pulo: " .. value
+    ApplySettings()
+end)
+
+ESPButton.MouseButton1Click:Connect(function()
+    Settings.ESP = not Settings.ESP
+    ESPButton.Text = Settings.ESP and "👁️ ESP: ON" or "👁️ ESP: OFF"
+    ESPButton.BackgroundColor3 = Settings.ESP and Color3.fromRGB(60, 200, 100) or Color3.fromRGB(200, 60, 60)
+    UpdateESP()
+end)
+
+ResetButton.MouseButton1Click:Connect(function()
+    Settings.Speed = 50
+    Settings.JumpPower = 50
+    SpeedFill.Size = UDim2.new(50/300, 0, 1, 0)
+    JumpFill.Size = UDim2.new(50/150, 0, 1, 0)
+    SpeedLabel.Text = "🏃 Velocidade: 50"
+    JumpLabel.Text = "🦘 Pulo: 50"
+    SpeedValue.Text = "50"
+    JumpValue.Text = "50"
+    ApplySettings()
+end)
+
+ToggleButton.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+end)
+
+ApplySettings()
+UpdateESP()
+
+print("✅ RayFields Universal - Delta Mobile")
